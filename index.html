@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spotter — rasmda nima bor?</title>
+<style>
+:root{--bg:#10151c;--card:#1a212b;--ink:#e8edf4;--mut:#93a0b4;--bd:#2c3644;--hl:#ffd93b;--ok:#4ade80;--err:#f87171}
+@media(prefers-color-scheme:light){:root{--bg:#dde5ee;--card:#fff;--ink:#14213d;--mut:#5b6678;--bd:#c9d3df;--ok:#1a7f4b;--err:#b42318}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 14px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.p{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:1rem;margin:0 0 10px}
+.stage{background:#0b0f14;border-radius:6px;overflow:hidden;display:grid;place-items:center;min-height:160px}
+.stage video,.stage canvas{width:100%;height:auto;display:block;max-height:70vh;object-fit:contain}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+button,label.b{background:var(--ink);color:var(--card);border:0;border-radius:6px;padding:10px 14px;font:inherit;cursor:pointer}
+button.main{background:var(--hl);color:#14213d;font-weight:700}
+button.alt,label.b.alt{background:transparent;color:var(--ink);border:1px solid var(--mut)}
+button:disabled{opacity:.45}
+label.b input{position:absolute;opacity:0;width:1px;height:1px}
+.sl{display:flex;gap:10px;align-items:center;font-size:.92rem}.sl input{flex:1}
+.st{font-size:.92rem;color:var(--mut);min-height:1.4em;margin-top:8px}.st.ok{color:var(--ok)}.st.err{color:var(--err)}
+ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--bd)}
+.en{color:var(--mut);font-size:.82rem}.n{font-weight:700;white-space:nowrap}
+.empty{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>Spotter</h1>
+<p class="sub">Rasmda nima borligini topadi. Ro'yxatdagi (classes.txt) istalgan narsani taniydi.</p>
+<div class="grid">
+<div>
+  <section class="p">
+    <h2>Kamera</h2>
+    <div class="stage"><video id="v" autoplay playsinline muted></video></div>
+    <div class="row">
+      <button class="main" id="shot" disabled>Rasmga olish</button>
+      <button class="alt" id="flip" disabled>Kamerani almashtirish</button>
+      <label class="b alt"><input type="file" id="f1" accept="image/*">Rasm yuklash</label>
+      <label class="b alt"><input type="file" id="f2" accept="image/*" capture="environment">Telefon kamerasi</label>
+    </div>
+    <div class="row sl"><span>Ishonch</span><input type="range" id="conf" min="0.05" max="0.9" step="0.05" value="0.25"><b id="cv">0.25</b></div>
+    <div class="st" id="st">Tayyor. Rasmga oling yoki rasm yuklang.</div>
+  </section>
+  <section class="p">
+    <h2>Natija</h2>
+    <div class="stage" id="out"><div class="empty" style="padding:40px 16px">Natija shu yerda chiqadi.</div></div>
+  </section>
+</div>
+<aside>
+  <section class="p">
+    <h2>Topilgan narsalar</h2>
+    <ul id="list"><li class="empty">Hali rasm olinmagan.</li></ul>
+  </section>
+</aside>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let stream=null,facing="environment",busy=false;
+const st=(t,c)=>{const e=$("st");e.textContent=t;e.className="st "+(c||"")};
+
+async function cam(){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});
+    $("v").srcObject=stream;$("shot").disabled=false;$("flip").disabled=false;
+  }catch(e){st("Kamera ishlamadi. “Telefon kamerasi” yoki “Rasm yuklash” dan foydalaning.","err")}
+}
+
+async function detect(src,w,h){
+  if(busy)return;busy=true;
+  st("Aniqlanmoqda… (server uyg'onayotgan bo'lsa 30–60 soniya ketishi mumkin)");
+  try{
+    const s=Math.min(1,960/Math.max(w,h)),cw=Math.round(w*s),ch=Math.round(h*s);
+    const c=document.createElement("canvas");c.width=cw;c.height=ch;
+    const g=c.getContext("2d");g.drawImage(src,0,0,cw,ch);
+    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+    const fd=new FormData();fd.append("file",blob,"a.jpg");
+    const res=await fetch("/detect?conf="+$("conf").value,{method:"POST",body:fd});
+    if(!res.ok)throw new Error("Server xatosi "+res.status);
+    const d=await res.json();
+
+    const lw=Math.max(2,cw/300),fs=Math.max(13,cw/45);
+    g.lineWidth=lw;g.font="600 "+fs+"px system-ui,sans-serif";g.textBaseline="top";
+    const groups={};
+    d.items.forEach(p=>{
+      const hue=[...p.en].reduce((a,ch)=>a+ch.charCodeAt(0),0)*47%360,col="hsl("+hue+",85%,50%)";
+      const [x1,y1,x2,y2]=p.box,label=p.label+" "+Math.round(p.score*100)+"%",tw=g.measureText(label).width+8,ly=Math.max(0,y1-fs-4);
+      g.strokeStyle=col;g.strokeRect(x1,y1,x2-x1,y2-y1);
+      g.fillStyle=col;g.fillRect(x1,ly,tw,fs+4);
+      g.fillStyle="#fff";g.fillText(label,x1+4,ly+2);
+      (groups[p.en]??={label:p.label,en:p.en,n:0,sum:0}).n++;groups[p.en].sum+=p.score;
+    });
+    $("out").innerHTML="";$("out").appendChild(c);
+
+    const ul=$("list");ul.innerHTML="";
+    const keys=Object.keys(groups).sort((a,b)=>groups[b].n-groups[a].n);
+    if(!keys.length){const li=document.createElement("li");li.className="empty";li.textContent="Hech narsa topilmadi. Ishonchni pasaytirib ko'ring.";ul.appendChild(li)}
+    keys.forEach(k=>{
+      const gp=groups[k],li=document.createElement("li"),l=document.createElement("div"),en=document.createElement("div"),n=document.createElement("div");
+      l.textContent=gp.label;en.className="en";en.textContent=gp.en+" · "+Math.round(gp.sum/gp.n*100)+"%";l.appendChild(en);
+      n.className="n";n.textContent=gp.n+" ta";li.append(l,n);ul.appendChild(li);
+    });
+    st("Tayyor: "+d.items.length+" ta narsa, "+d.ms+" ms.","ok");
+  }catch(e){st("Xato: "+e.message+". Sahifani yangilab qayta urining.","err")}
+  busy=false;
+}
+
+$("shot").onclick=()=>{const v=$("v");if(v.videoWidth)detect(v,v.videoWidth,v.videoHeight)};
+$("flip").onclick=()=>{facing=facing==="environment"?"user":"environment";cam()};
+const onFile=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const im=new Image();im.onload=()=>detect(im,im.width,im.height);im.src=URL.createObjectURL(f);
+};
+$("f1").onchange=onFile;$("f2").onchange=onFile;
+$("conf").oninput=()=>{$("cv").textContent=(+$("conf").value).toFixed(2)};
+cam();
+</script>
+</body>
+</html>
