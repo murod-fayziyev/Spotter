@@ -1,0 +1,8 @@
+ultralytics>=8.3.0
+git+https://github.com/ultralytics/CLIP.git
+ftfy
+regex
+fastapi
+uvicorn[standard]
+python-multipart
+pillow
