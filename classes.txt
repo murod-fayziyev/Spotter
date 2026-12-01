@@ -1,0 +1,107 @@
+# Format: english|uzbek   (model faqat inglizcha nomni tushunadi)
+# Yangi sinf qo'shish: yangi qator yozing, GitHub'ga push qiling — Render o'zi qayta quradi.
+# Aniqroq natija uchun: "pen" o'rniga "ballpoint pen", "book" o'rniga "hardcover book" kabi aniq yozing.
+person|odam
+pencil|qalam
+ballpoint pen|ruchka
+exercise book|daftar
+eraser|o'chirg'ich
+ruler|chizg'ich
+book|kitob
+scissors|qaychi
+backpack|ryukzak
+stapler|steyplyer
+glue stick|yelim
+marker pen|marker
+pencil sharpener|qalamtarosh
+calculator|kalkulyator
+folder|papka
+sheet of paper|qog'oz
+pencil case|penal
+tape dispenser|skotch
+paper clip|skrepka
+globe|globus
+whiteboard|doska
+cell phone|telefon
+laptop|noutbuk
+keyboard|klaviatura
+computer mouse|sichqoncha
+monitor|monitor
+headphones|quloqchin
+charger|zaryadlovchi
+usb flash drive|fleshka
+cable|kabel
+power bank|powerbank
+router|router
+camera|kamera
+microphone|mikrofon
+speaker|karnay
+tv remote control|pult
+television|televizor
+light bulb|lampochka
+lamp|chiroq
+battery|batareya
+bottle|shisha
+water bottle|suv idishi
+cup|piyola
+mug|krujka
+plate|likopcha
+bowl|kosa
+spoon|qoshiq
+fork|vilka
+knife|pichoq
+bread|non
+apple|olma
+banana|banan
+orange|apelsin
+tomato|pomidor
+potato|kartoshka
+onion|piyoz
+carrot|sabzi
+cucumber|bodring
+egg|tuxum
+cake|tort
+pizza|pitsa
+car|mashina
+bus|avtobus
+truck|yuk mashinasi
+bicycle|velosiped
+motorcycle|mototsikl
+traffic light|svetofor
+chair|stul
+table|stol
+sofa|divan
+bed|karavot
+pillow|yostiq
+blanket|ko'rpa
+door|eshik
+window|oyna
+mirror|ko'zgu
+clock|soat
+wristwatch|qo'l soati
+handbag|sumka
+wallet|hamyon
+key|kalit
+glasses|ko'zoynak
+hat|shapka
+shoe|poyabzal
+shirt|ko'ylak
+jacket|kurtka
+umbrella|soyabon
+towel|sochiq
+toothbrush|tish cho'tkasi
+soap|sovun
+cat|mushuk
+dog|it
+bird|qush
+horse|ot
+cow|sigir
+sheep|qo'y
+flower|gul
+tree|daraxt
+potted plant|gul tuvagi
+ball|to'p
+screwdriver|otvyortka
+hammer|bolg'a
+drill|drel
+wrench|kalit (asbob)
